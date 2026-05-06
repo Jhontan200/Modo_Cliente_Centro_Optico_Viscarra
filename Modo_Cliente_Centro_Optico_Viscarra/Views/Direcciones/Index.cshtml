@@ -1,0 +1,155 @@
+﻿@model List<Modo_Cliente_Centro_Optico_Viscarra.Models.Direcciones>
+
+@{
+    ViewBag.Title = "Gestión de Direcciones";
+    var colorRojo = "#ba1414";
+    var colorNegro = "#070707";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body {
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    mark {
+        background-color: #ba1414;
+        color: white;
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+
+    #clearSearch {
+        display: none;
+    }
+    /* Scrollbar sutil para modo oscuro */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #070707;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #1a1a1a;
+        border-radius: 10px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ba1414;
+        }
+</style>
+
+<div class="min-h-screen bg-[#070707] py-8 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+
+        @* --- Encabezado --- *@
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
+            <div class="space-y-2">
+                <a href="@Url.Action("Index", "Perfil")"
+                   class="inline-flex items-center text-[10px] font-black tracking-widest uppercase transition-all hover:text-[#ba1414]"
+                   style="color: #ffffff;">
+                    <i class="bi bi-arrow-left-circle-fill text-xl mr-2 text-[#ba1414]"></i> VOLVER AL PERFIL
+                </a>
+                <h2 class="text-4xl font-black tracking-tighter text-white">Mis <span class="text-[#ba1414]">Direcciones</span></h2>
+            </div>
+
+            <a href="@Url.Action("Create")"
+               class="inline-flex items-center justify-center px-8 py-4 bg-[#ba1414] text-white text-xs font-black rounded-2xl shadow-lg shadow-[#ba1414]/20 transition-all hover:scale-105 active:scale-95 uppercase tracking-widest">
+                <i class="bi bi-plus-lg mr-2"></i> AGREGAR NUEVA
+            </a>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-24 bg-[#121212] rounded-[2.5rem] border border-white/5">
+                <i class="bi bi-geo-alt text-white/10 text-6xl block mb-6"></i>
+                <h5 class="text-xl font-bold text-white/50 mb-4">Sin direcciones registradas</h5>
+                <a href="@Url.Action("Create")" class="text-[#ba1414] font-black uppercase text-xs tracking-widest hover:underline">
+                    Registrar mi primera ubicación
+                </a>
+            </div>
+        }
+        else
+        {
+            @* --- Buscador Estilo Dark --- *@
+            <div class="mb-12">
+                <div class="relative max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                        <i class="bi bi-search text-white/20"></i>
+                    </div>
+                    <input type="text" id="searchInput"
+                           class="block w-full pl-12 pr-12 py-4 bg-[#121212] border border-white/5 rounded-2xl text-white focus:ring-2 focus:ring-[#ba1414] focus:border-transparent outline-none transition-all placeholder:text-white/20"
+                           placeholder="Buscar calle, zona o municipio...">
+
+                    <button id="clearSearch" type="button"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-white/40 hover:text-[#ba1414] transition-colors">
+                        <i class="bi bi-x-circle-fill text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="direccionesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach (var item in Model)
+                {
+                    <div class="card-direccion bg-[#121212] rounded-[2.5rem] border border-white/5 overflow-hidden flex flex-col transition-all duration-300 hover:border-[#ba1414]/30 hover:shadow-2xl hover:shadow-[#ba1414]/5 group">
+
+                        <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/5">
+                            <span class="searchable text-[10px] font-black uppercase tracking-widest text-[#ba1414]">
+                                @item.Zonas.Localidades.Municipios.Departamentos.Nombre
+                            </span>
+                            <i class="bi bi-pin-angle text-white/20 group-hover:text-[#ba1414] transition-colors"></i>
+                        </div>
+
+                        <div class="p-8 flex-grow">
+                            <h3 class="searchable text-xl font-black text-white mb-2">@item.Calle_Avenida</h3>
+                            <p class="text-[10px] text-white/40 mb-6 uppercase tracking-widest font-bold">
+                                NÚMERO DE PUERTA: <span class="searchable text-white">@item.Numero_Puerta</span>
+                            </p>
+
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-4 text-sm">
+                                    <div class="w-10 h-10 rounded-xl bg-[#1a1a1a] flex items-center justify-center shrink-0 group-hover:bg-[#ba1414]/10 transition-colors">
+                                        <i class="bi bi-geo-alt text-[#ba1414]"></i>
+                                    </div>
+                                    <div>
+                                        <p class="searchable font-bold text-white">@item.Zonas.Localidades.Nombre</p>
+                                        <p class="searchable text-white/40 text-xs">@item.Zonas.Nombre, @item.Zonas.Localidades.Municipios.Nombre</p>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(item.Referencia))
+                                {
+                                    <div class="bg-white/5 p-4 rounded-2xl border border-white/5">
+                                        <p class="text-[10px] font-black text-[#ba1414] uppercase tracking-widest mb-1">Referencia</p>
+                                        <p class="searchable text-xs text-white/60 italic leading-relaxed">"@item.Referencia"</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="p-6 border-t border-white/5 flex gap-3">
+                            <a href="@Url.Action("Details", new { id = item.DireccionID })"
+                               class="flex-1 text-center py-3 text-[10px] font-black rounded-xl border border-white/10 text-white/60 hover:bg-white/5 hover:text-white transition-all uppercase tracking-widest no-underline">
+                                Detalles
+                            </a>
+                            <a href="@Url.Action("Edit", new { id = item.DireccionID })"
+                               class="flex-1 text-center py-3 text-[10px] font-black rounded-xl bg-white/5 text-white hover:bg-[#ba1414] transition-all uppercase tracking-widest no-underline border border-white/5">
+                                Editar
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="noResultsMsg" class="hidden text-center py-24">
+                <i class="bi bi-search text-white/10 text-6xl mb-6 block"></i>
+                <p class="text-white/40 font-medium">No hay coincidencias para tu búsqueda profesional.</p>
+            </div>
+        }
+    </div>
+</div>

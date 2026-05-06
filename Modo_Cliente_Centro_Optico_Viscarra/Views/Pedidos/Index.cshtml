@@ -1,0 +1,272 @@
+﻿@model List<Modo_Cliente_Centro_Optico_Viscarra.Models.PedidoViewModel>
+@using System.Linq
+
+@{
+    ViewBag.Title = "Mis Pedidos - Centro Óptico";
+    var colorRojo = "#ba1414";
+    var colorNegro = "#070707";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    mark {
+        background-color: #ba1414;
+        color: white;
+        padding: 0 2px;
+        border-radius: 4px;
+    }
+
+    .filter-btn {
+        background-color: #121212;
+        border: 1px solid rgba(255,255,255,0.05);
+        color: rgba(255,255,255,0.5);
+    }
+
+        .filter-btn.active {
+            background-color: #ba1414 !important;
+            color: white !important;
+            border-color: #ba1414 !important;
+            box-shadow: 0 10px 25px -5px rgba(186, 20, 20, 0.4);
+        }
+
+    #clearSearch {
+        display: none;
+    }
+
+    @@keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .animate-slide-in {
+        animation: slideIn 0.5s ease-out forwards;
+    }
+</style>
+
+<div class="min-h-screen py-10 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+
+        @* --- ALERTAS PREMIUM --- *@
+        @if (TempData["Success"] != null)
+        {
+            <div id="alert-success" class="mb-8 flex items-center p-5 text-white rounded-[2rem] bg-emerald-500/10 border border-emerald-500/20 shadow-2xl animate-slide-in">
+                <div class="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center text-white mr-4 shadow-lg shadow-emerald-500/20">
+                    <i class="bi bi-check-lg text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <p class="text-[9px] font-black uppercase tracking-widest opacity-50">Confirmación</p>
+                    <p class="text-sm font-bold">@TempData["Success"]</p>
+                </div>
+                <button type="button" class="text-white/20 hover:text-white transition-colors" onclick="document.getElementById('alert-success').remove()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        }
+
+        @* Encabezado *@
+        <div class="space-y-4 mb-12">
+            <a href="@Url.Action("Index", "Perfil")"
+               class="group inline-flex items-center text-[10px] font-black tracking-[0.3em] transition-all text-[#ba1414] hover:brightness-125">
+                <i class="bi bi-arrow-left text-lg mr-2 group-hover:-translate-x-1 transition-transform"></i>
+                VOLVER AL PERFIL
+            </a>
+            <h2 class="text-5xl font-black tracking-tighter text-white">Historial de Pedidos</h2>
+            <p class="text-white/40 text-sm font-medium">Gestión y seguimiento de tus adquisiciones ópticas.</p>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-24 bg-[#121212] rounded-[3rem] border border-white/5 shadow-2xl">
+                <i class="bi bi-bag-x text-white/5 text-8xl block mb-6"></i>
+                <h5 class="text-xl font-bold text-white/20 mb-8 uppercase tracking-widest">No hay pedidos registrados</h5>
+                <a href="@Url.Action("Index", "Home")"
+                   class="px-12 py-5 rounded-2xl text-white font-black text-[10px] uppercase tracking-[0.2em] inline-block shadow-2xl shadow-[#ba1414]/20"
+                   style="background-color: #ba1414;">
+                    Explorar Catálogo
+                </a>
+            </div>
+        }
+        else
+        {
+            @* Buscador y Filtros *@
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                <div class="relative w-full md:max-w-md group">
+                    <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                        <i class="bi bi-search text-white/20 group-focus-within:text-[#ba1414] transition-colors"></i>
+                    </div>
+                    <input type="text" id="searchInput"
+                           class="block w-full pl-12 pr-12 py-5 bg-[#121212] border border-white/5 rounded-2xl focus:ring-2 focus:ring-[#ba1414] outline-none transition-all shadow-2xl text-sm text-white placeholder:text-white/10"
+                           placeholder="Buscar por ID o método de pago...">
+                    <button id="clearSearch" type="button" class="absolute inset-y-0 right-0 pr-5 flex items-center text-white/20 hover:text-[#ba1414]">
+                        <i class="bi bi-x-circle-fill"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    @{ string[] filtros = { "TODOS", "PROCESANDO", "ENTREGADO" }; }
+                    @foreach (var f in filtros)
+                    {
+                        <button class="filter-btn @(f == "TODOS" ? "active" : "") px-6 py-3 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-all"
+                                data-filter="@f">
+                            @f
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @* Listado de Pedidos *@
+            <div id="pedidosContainer" class="grid gap-6">
+                @foreach (var item in Model)
+                {
+                    string statusClasses = "";
+                    string normalizedStatus = item.Estado.ToUpper();
+
+                    if (normalizedStatus == "ENTREGADO") { statusClasses = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"; }
+                    else if (normalizedStatus == "PROCESANDO") { statusClasses = "bg-amber-500/10 text-amber-400 border-amber-500/20"; }
+                    else if (normalizedStatus == "CANCELADO") { statusClasses = "bg-rose-500/10 text-rose-400 border-rose-500/20"; }
+                    else { statusClasses = "bg-white/5 text-white/60 border-white/10"; }
+
+                    <div class="pedido-card bg-[#121212] rounded-[2.5rem] border border-white/5 p-6 md:p-8 shadow-2xl hover:border-[#ba1414]/30 transition-all duration-500 group"
+                         data-status="@normalizedStatus">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+
+                            @* ID y Fecha *@
+                            <div class="flex items-center gap-6">
+                                <div class="w-20 h-20 rounded-[2rem] flex items-center justify-center text-3xl bg-black text-[#ba1414] border border-white/5 group-hover:scale-110 transition-transform duration-500">
+                                    <i class="bi bi-box-seam-fill"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-2xl font-black text-white tracking-tighter searchable">#@item.PedidoID</h4>
+                                    <p class="text-[10px] text-white/30 font-black uppercase tracking-[0.2em] searchable">@item.Fecha.ToString("dd MMM yyyy")</p>
+                                </div>
+                            </div>
+
+                            @* Info del Pedido *@
+                            <div class="grid grid-cols-2 md:flex md:items-center gap-8 md:gap-16 flex-grow md:justify-center border-y md:border-none border-white/5 py-8 md:py-0">
+                                <div>
+                                    <p class="text-[9px] text-white/20 uppercase font-black tracking-widest mb-3">Pago</p>
+                                    <p class="text-xs font-bold text-white/80 flex items-center gap-2 searchable">
+                                        @if (item.MetodoPago == "PayPal")
+                                        {<i class="bi bi-paypal text-blue-400"></i> }
+                                        else
+                                        { <i class="bi bi-credit-card-2-back text-[#ba1414]"></i>}
+                                        @item.MetodoPago
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] text-white/20 uppercase font-black tracking-widest mb-3">Inversión</p>
+                                    <p class="text-2xl font-black text-[#ba1414] tracking-tighter">@item.Total.ToString("N2") <span class="text-[10px] ml-1 opacity-50">USD</span></p>
+                                </div>
+                                <div class="col-span-2 md:col-span-1">
+                                    <p class="text-[9px] text-white/20 uppercase font-black tracking-widest mb-3">Estado</p>
+                                    <span class="px-5 py-2 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] border searchable @statusClasses">
+                                        @item.Estado
+                                    </span>
+                                </div>
+                            </div>
+
+                            @* Botón de Acción *@
+                            <div class="flex items-center justify-center w-full md:w-auto">
+                                <a href="@Url.Action("Details", "Pedidos", new { id=item.PedidoID })"
+                                   class="flex items-center justify-center w-full md:w-auto px-12 py-5 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] text-white transition-all active:scale-95 shadow-2xl shadow-[#ba1414]/10 hover:brightness-125"
+                                   style="background-color: #ba1414;">
+                                    Detalles
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="noResultsMsg" class="hidden text-center py-24 bg-[#121212] rounded-[3rem] border border-dashed border-white/10 mt-6">
+                <i class="bi bi-search text-6xl mb-6 block text-white/5"></i>
+                <p class="text-white/20 font-black uppercase tracking-[0.3em] text-xs">Sin coincidencias en el historial</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            let currentFilter = "TODOS";
+
+            $(".searchable").each(function () {
+                $(this).data("original-html", $(this).html());
+            });
+
+            function applyFilters() {
+                let searchText = $("#searchInput").val().trim().toLowerCase();
+                let visibleCount = 0;
+
+                $("#clearSearch").toggle(searchText.length > 0);
+
+                $(".pedido-card").each(function () {
+                    let $card = $(this);
+                    let status = $card.data("status").toUpperCase();
+                    let textFound = false;
+
+                    $card.find(".searchable").each(function () {
+                        let originalHtml = $(this).data("original-html");
+                        $(this).html(originalHtml);
+
+                        if (searchText !== "" && originalHtml.toLowerCase().includes(searchText)) {
+                            textFound = true;
+                            let regex = new RegExp("(" + searchText + ")", "gi");
+                            $(this).html(originalHtml.replace(regex, "<mark>$1</mark>"));
+                        } else if (searchText === "") {
+                            textFound = true;
+                        }
+                    });
+
+                    let matchesFilter = (currentFilter === "TODOS" || status === currentFilter);
+
+                    if (textFound && matchesFilter) {
+                        $card.stop().fadeIn(300);
+                        visibleCount++;
+                    } else {
+                        $card.stop().hide();
+                    }
+                });
+
+                $("#noResultsMsg").toggleClass("hidden", visibleCount > 0);
+            }
+
+            $(".filter-btn").on("click", function () {
+                $(".filter-btn").removeClass("active");
+                $(this).addClass("active");
+                currentFilter = $(this).data("filter");
+                applyFilters();
+            });
+
+            $("#searchInput").on("keyup", applyFilters);
+
+            $("#clearSearch").on("click", function () {
+                $("#searchInput").val("");
+                applyFilters();
+                $("#searchInput").focus();
+            });
+
+            setTimeout(function () {
+                $("#alert-success").fadeOut(1000, function () { $(this).remove(); });
+            }, 6000);
+        });
+    </script>
+}

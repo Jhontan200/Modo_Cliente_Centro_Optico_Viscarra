@@ -1,0 +1,170 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.PedidoViewModel
+
+@{
+    ViewBag.Title = "Detalles del Pedido - Centro Óptico";
+    var colorRojo = "#ba1414";
+    var colorNegro = "#070707";
+}
+
+@* Importación de Tailwind e Icons *@
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    .glass-card {
+        background-color: #121212;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .dashed-divider {
+        border-top: 1px dashed rgba(255,255,255,0.1);
+    }
+</style>
+
+<div class="min-h-screen py-10 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto">
+
+        @* Botón Volver *@
+        <div class="mb-10">
+            <a href="@Url.Action("Index")"
+               class="group inline-flex items-center text-[10px] font-black tracking-[0.3em] transition-all text-[#ba1414] hover:brightness-125">
+                <i class="bi bi-arrow-left text-lg mr-2 group-hover:-translate-x-1 transition-transform"></i>
+                VOLVER A MIS PEDIDOS
+            </a>
+        </div>
+
+        @* Card Principal *@
+        <div class="glass-card rounded-[3rem] shadow-2xl overflow-hidden border border-white/5">
+
+            @* Cabecera con Estado *@
+            <div class="p-8 md:p-12 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-gradient-to-b from-white/5 to-transparent">
+                <div>
+                    <span class="text-[9px] font-black uppercase tracking-[0.3em] text-[#ba1414]">Resumen de Transacción</span>
+                    <h2 class="text-4xl font-black mt-2 tracking-tighter text-white">Pedido #@Model.PedidoID</h2>
+                </div>
+
+                @{
+                    string statusClasses = "";
+                    string normalizedStatus = Model.Estado?.ToUpper() ?? "";
+
+                    if (normalizedStatus == "ENTREGADO" || normalizedStatus == "PAGADO")
+                    { statusClasses = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"; }
+                    else if (normalizedStatus == "CANCELADO")
+                    { statusClasses = "bg-rose-500/10 text-rose-400 border-rose-500/20"; }
+                    else
+                    { statusClasses = "bg-amber-500/10 text-amber-400 border-amber-500/20"; }
+                }
+                <span class="px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest border @statusClasses">
+                    @Model.Estado
+                </span>
+            </div>
+
+            <div class="p-8 md:p-12">
+                @* Grid de Información General *@
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-16 bg-black/40 p-8 rounded-[2rem] border border-white/5">
+                    <div class="space-y-2">
+                        <p class="text-[9px] text-white/20 uppercase font-black tracking-widest">Fecha de Emisión</p>
+                        <div class="flex items-center gap-3 text-white/80">
+                            <i class="bi bi-calendar3 text-[#ba1414]"></i>
+                            <span class="font-bold text-sm">@Model.Fecha.ToString("dd MMM, yyyy")</span>
+                        </div>
+                        <p class="text-[10px] text-white/20 font-medium">@Model.Fecha.ToString("HH:mm") Horas</p>
+                    </div>
+
+                    <div class="space-y-2 border-y sm:border-y-0 sm:border-x border-white/10 py-6 sm:py-0 sm:px-10">
+                        <p class="text-[9px] text-white/20 uppercase font-black tracking-widest">Método de Pago</p>
+                        <div class="flex items-center gap-3 text-white/80 font-bold text-sm">
+                            @if (Model.MetodoPago == "PayPal")
+                            {<i class="bi bi-paypal text-blue-400 text-lg"></i> }
+                            else
+                            { <i class="bi bi-credit-card-2-back text-[#ba1414] text-lg"></i>}
+                            <span>@Model.MetodoPago</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1 sm:pl-4">
+                        <p class="text-[9px] text-white/20 uppercase font-black tracking-widest">Importe Total</p>
+                        <p class="text-3xl font-black text-white tracking-tighter">
+                            <span class="text-[#ba1414] text-sm mr-1">USD</span>@Model.Total.ToString("N2")
+                        </p>
+                    </div>
+                </div>
+
+                @* Listado de Productos *@
+                <h5 class="text-xs font-black mb-8 flex items-center gap-3 uppercase tracking-[0.3em] text-white/40">
+                    <span class="w-8 h-[1px] bg-[#ba1414]"></span>
+                    Artículos Adquiridos
+                </h5>
+
+                <div class="space-y-6">
+                    @foreach (var item in Model.Detalles)
+                    {
+                        <div class="flex flex-col sm:flex-row items-center gap-8 p-6 rounded-[2rem] bg-white/5 border border-white/5 hover:border-[#ba1414]/30 transition-all group">
+                            @* Imagen del Producto *@
+                            <div class="w-28 h-28 bg-black rounded-2xl overflow-hidden flex-shrink-0 border border-white/5 group-hover:scale-105 transition-transform duration-500">
+                                @if (!string.IsNullOrEmpty(item.Imagen))
+                                {
+                                    <img src="@item.Imagen" alt="Producto" class="w-full h-full object-cover" />
+                                }
+                                else
+                                {
+                                    <div class="w-full h-full flex items-center justify-center text-white/10">
+                                        <i class="bi bi- eyeglasses text-4xl"></i>
+                                    </div>
+                                }
+                            </div>
+
+                            @* Info del Producto *@
+                            <div class="flex-grow text-center sm:text-left">
+                                <h6 class="font-black text-white text-xl tracking-tight mb-1">@item.Producto</h6>
+                                <p class="text-[10px] font-bold text-white/30 uppercase tracking-widest">P. Unitario: $@item.Precio.ToString("N2")</p>
+                            </div>
+
+                            @* Cantidad y Subtotal *@
+                            <div class="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-6 sm:gap-2 bg-black/30 sm:bg-transparent p-5 sm:p-0 rounded-2xl border border-white/5 sm:border-none">
+                                <div class="text-left sm:text-right">
+                                    <p class="text-[8px] text-white/20 uppercase font-black tracking-widest mb-1">Cantidad</p>
+                                    <p class="font-black text-white leading-none">x@(item.Cantidad)</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[8px] text-white/20 uppercase font-black tracking-widest mb-1">Subtotal</p>
+                                    <p class="font-black text-[#ba1414] text-lg leading-none">$@((item.Cantidad * item.Precio).ToString("N2"))</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @* Resumen Final *@
+                <div class="mt-16 dashed-divider pt-10">
+                    <div class="max-w-xs ml-auto space-y-4">
+                        <div class="flex justify-between text-white/40 text-[10px] font-black uppercase tracking-widest">
+                            <span>Monto Base</span>
+                            <span class="text-white/80">$@Model.Total.ToString("N2")</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-6 border-t border-white/5">
+                            <span class="text-xs font-black uppercase tracking-[0.2em] text-[#ba1414]">Total Pagado</span>
+                            <span class="text-4xl font-black text-white tracking-tighter">$@Model.Total.ToString("N2")</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            @* Soporte / Footer *@
+            <div class="bg-black/60 p-8 text-center border-t border-white/5">
+                <p class="text-[10px] text-white/20 font-bold uppercase tracking-[0.15em] flex items-center justify-center gap-3">
+                    <i class="bi bi-shield-check text-[#ba1414]"></i>
+                    Centro Óptico: Si requiere asistencia técnica, mencione el ID #@Model.PedidoID
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

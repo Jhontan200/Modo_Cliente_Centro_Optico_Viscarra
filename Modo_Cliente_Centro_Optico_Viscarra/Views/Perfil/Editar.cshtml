@@ -1,0 +1,142 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.PerfilViewModel
+
+@{
+    ViewBag.Title = "Actualizar Perfil";
+    var colorRojo = "#ba1414";
+}
+
+@* Frameworks externos *@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#ba1414",
+                    "background-dark": "#070707",
+                    "dark-surface": "#121212",
+                    "input-bg": "#1a1a1a"
+                },
+                fontFamily: {
+                    "sans": ["Plus Jakarta Sans", "sans-serif"]
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        background-color: #070707;
+        color: #F5F5F5;
+        -webkit-font-smoothing: antialiased;
+    }
+</style>
+
+<div class="min-h-screen flex items-center justify-center px-4 py-12 bg-background-dark font-sans">
+    <div class="max-w-2xl w-full">
+        <div class="bg-dark-surface rounded-[2.5rem] shadow-2xl p-8 md:p-12 border border-white/5 relative overflow-hidden">
+
+            @* Decoración de fondo sutil *@
+            <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[80px] rounded-full"></div>
+
+            @* Encabezado *@
+            <div class="text-center mb-10 relative">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-primary text-white rounded-2xl mb-4 shadow-xl shadow-primary/20 rotate-3">
+                    <i class="bi bi-pencil-square text-3xl"></i>
+                </div>
+                <h3 class="text-3xl font-black text-white tracking-tighter">Actualizar Perfil</h3>
+                <p class="text-white/30 text-sm mt-2 font-medium">Mantén tus datos actualizados para tus pedidos</p>
+            </div>
+
+            @* Inicio del Formulario *@
+            @using (Html.BeginForm("Editar", "Perfil", FormMethod.Post, new { id = "editForm", @class = "space-y-6 relative" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.UsuarioID)
+
+                @* Resumen de errores *@
+                @Html.ValidationSummary(true, "", new { @class = "text-primary text-xs font-bold bg-primary/10 p-3 rounded-xl border border-primary/20" })
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    @* Correo (Lectura) *@
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Correo Electrónico</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-white/20">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            @Html.TextBoxFor(m => m.Correo, new { @class = "w-full pl-11 pr-4 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none text-white/40 cursor-not-allowed font-bold", @readonly = "readonly" })
+                            @Html.HiddenFor(m => m.Correo)
+                        </div>
+                    </div>
+
+                    @* Nombres *@
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Nombres</label>
+                        @Html.TextBoxFor(m => m.Nombres, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-white font-medium only-letters placeholder-white/10", placeholder = "Tus nombres" })
+                        @Html.ValidationMessageFor(m => m.Nombres, "", new { @class = "text-primary text-[10px] font-bold uppercase tracking-wider mt-1 block" })
+                    </div>
+
+                    @* Apellido Paterno *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Apellido Paterno</label>
+                        @Html.TextBoxFor(m => m.ApellidoPaterno, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-white font-medium only-letters" })
+                        @Html.ValidationMessageFor(m => m.ApellidoPaterno, "", new { @class = "text-primary text-[10px] font-bold uppercase tracking-wider mt-1 block" })
+                    </div>
+
+                    @* Apellido Materno *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Apellido Materno</label>
+                        @Html.TextBoxFor(m => m.ApellidoMaterno, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-white font-medium only-letters" })
+                        @Html.ValidationMessageFor(m => m.ApellidoMaterno, "", new { @class = "text-primary text-[10px] font-bold uppercase tracking-wider mt-1 block" })
+                    </div>
+
+                    @* CI *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">C.I. (Documento)</label>
+                        @Html.TextBoxFor(m => m.CI, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-white font-medium only-numbers", maxlength = "10" })
+                        @Html.ValidationMessageFor(m => m.CI, "", new { @class = "text-primary text-[10px] font-bold uppercase tracking-wider mt-1 block" })
+                    </div>
+
+                    @* Teléfono *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Teléfono</label>
+                        @Html.TextBoxFor(m => m.Telefono, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-white font-medium only-numbers", maxlength = "12" })
+                        @Html.ValidationMessageFor(m => m.Telefono, "", new { @class = "text-primary text-[10px] font-bold uppercase tracking-wider mt-1 block" })
+                    </div>
+                </div>
+
+                @* Botones de Acción *@
+                <div class="flex flex-col gap-4 mt-10">
+                    <button type="submit" class="w-full bg-primary hover:scale-[1.02] active:scale-[0.98] text-white font-black py-5 rounded-2xl shadow-2xl shadow-primary/30 transition-all uppercase tracking-[0.2em] text-[11px]">
+                        Guardar Cambios
+                    </button>
+                    <a href="@Url.Action("Index", "Perfil")" class="w-full bg-transparent border border-white/10 text-white/30 hover:text-white hover:border-white/30 font-black py-5 rounded-2xl transition-all text-center uppercase tracking-[0.2em] text-[11px] no-underline">
+                        Cancelar y volver
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* Scripts de validación en tiempo real (Sin cambios en lógica) *@
+<script>
+    document.querySelectorAll('.only-letters').forEach(el => {
+        el.addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, '');
+        });
+    });
+    document.querySelectorAll('.only-numbers').forEach(el => {
+        el.addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+    });
+</script>

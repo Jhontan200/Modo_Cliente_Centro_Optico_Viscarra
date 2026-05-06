@@ -1,0 +1,230 @@
+﻿@model IEnumerable<Modo_Cliente_Centro_Optico_Viscarra.Models.Productos>
+
+@{
+    ViewBag.Title = "Bienvenido - Centro Óptico";
+    var colorRojo = "#ba1414";
+}
+
+<!-- Recursos -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    /* --- Ajustes del Carrusel --- */
+    .catSwiper {
+        padding-bottom: 60px !important;
+    }
+
+    .swiper-pagination-bullet {
+        background: #ba1414 !important;
+        opacity: 0.2;
+    }
+
+    .swiper-pagination-bullet-active {
+        opacity: 1 !important;
+        width: 25px !important;
+        border-radius: 5px !important;
+    }
+
+    /* Flechas de Navegación */
+    .swiper-button-next, .swiper-button-prev {
+        color: #ffffff !important;
+        background: #ba1414;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 10px;
+        top: 50% !important;
+    }
+
+        .swiper-button-next:after, .swiper-button-prev:after {
+            font-size: 1rem !important;
+            font-weight: bold;
+        }
+</style>
+
+<main class="max-w-7xl mx-auto py-10">
+
+    @* --- HERO SECTION --- *@
+    <div class="relative overflow-hidden rounded-[2.5rem] bg-[#121212] mb-16 border border-white/5 mx-4">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, #ba1414 1px, transparent 0); background-size: 40px 40px;"></div>
+        </div>
+        <div class="relative px-6 py-20 md:py-32 text-center">
+            <span class="inline-block px-4 py-2 bg-[#ba1414]/10 text-[#ba1414] rounded-full text-[10px] font-black uppercase tracking-widest mb-6 border border-[#ba1414]/20">
+                Soluciones Visuales de Alta Gama
+            </span>
+            <h1 class="text-4xl md:text-7xl font-black tracking-tighter mb-6 text-white">
+                Precisión <span class="text-[#ba1414]">Óptica</span> &<br />Estilo Ejecutivo
+            </h1>
+            <p class="text-lg md:text-xl text-white/50 max-w-2xl mx-auto mb-10 font-medium">
+                Equipamiento profesional y armazones exclusivos para una visión impecable en el entorno laboral.
+            </p>
+            <a href="@Url.Action("Index", "Productos")"
+               class="inline-block bg-[#ba1414] text-white px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all shadow-xl shadow-[#ba1414]/20 no-underline">
+                Explorar Colección
+            </a>
+        </div>
+    </div>
+
+    @* --- SECCIÓN CATEGORÍAS --- *@
+    <section class="mb-24 px-4 relative">
+        <div class="flex flex-col mb-12">
+            <span class="text-[#ba1414] font-black text-xs uppercase tracking-[0.3em] mb-2">Especialidades</span>
+            <h2 class="text-3xl font-black text-white">Nuestras Categorías</h2>
+        </div>
+
+        <div class="relative group">
+            <div class="swiper catSwiper">
+                <div class="swiper-wrapper">
+                    @if (ViewBag.Categorias != null)
+                    {
+                        foreach (var cat in (List<Modo_Cliente_Centro_Optico_Viscarra.Models.Categorias>)ViewBag.Categorias)
+                        {
+                            string icono = "bi-box-seam";
+                            string nom = cat.Nombre?.ToLower() ?? "";
+
+                            if (nom.Contains("lente") || nom.Contains("armazón") || nom.Contains("gafa")) { icono = "bi-eyeglasses"; }
+                            else if (nom.Contains("examen") || nom.Contains("medición") || nom.Contains("consulta")) { icono = "bi-eye"; }
+                            else if (nom.Contains("contacto")) { icono = "bi-intersect"; }
+                            else if (nom.Contains("oficina") || nom.Contains("escritorio") || nom.Contains("trabajo")) { icono = "bi-briefcase"; }
+                            else if (nom.Contains("digital") || nom.Contains("computadora")) { icono = "bi-display"; }
+                            else if (nom.Contains("accesorio") || nom.Contains("limpieza")) { icono = "bi-tools"; }
+
+                            <div class="swiper-slide h-auto">
+                                <a href="@Url.Action("Index", "Productos", new { categoria = cat.Nombre })"
+                                   class="flex flex-col bg-[#121212] rounded-[2rem] p-8 border border-white/5 hover:border-[#ba1414]/50 transition-all no-underline group min-h-[280px]">
+
+                                    <div class="w-16 h-16 bg-[#1a1a1a] rounded-2xl flex items-center justify-center mb-6 group-hover:bg-[#ba1414] transition-all">
+                                        <i class="bi @icono text-3xl text-[#ba1414] group-hover:text-white transition-transform group-hover:scale-110"></i>
+                                    </div>
+
+                                    <span class="block text-sm font-black text-white uppercase tracking-widest mb-3">@cat.Nombre</span>
+
+                                    <p class="text-xs text-white/40 font-medium leading-relaxed">
+                                        @if (!string.IsNullOrEmpty(cat.Descripcion))
+                                        {
+                                            @(cat.Descripcion.Length > 85 ? cat.Descripcion.Substring(0, 85) + "..." : cat.Descripcion)
+                                        }
+                                        else
+                                        {
+                                            @:Descubre nuestra selección premium de @cat.Nombre diseñada para tu confort.
+                                        }
+                                    </p>
+                                </a>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+            <!-- Flechas -->
+            <div class="swiper-button-prev !-left-2 md:!-left-5"></div>
+            <div class="swiper-button-next !-right-2 md:!-right-5"></div>
+        </div>
+    </section>
+
+    @* --- PRODUCTOS DESTACADOS --- *@
+    <section class="mb-24 px-4">
+        <div class="flex flex-col mb-12 text-center md:text-left">
+            <span class="text-[#ba1414] font-black text-xs uppercase tracking-[0.3em] mb-2">Selección Premium</span>
+            <h2 class="text-3xl font-black text-white">Equipos & Armazones Destacados</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach (var item in Model)
+            {
+                <div class="group bg-[#121212] rounded-[2.5rem] overflow-hidden border border-white/5 hover:border-[#ba1414]/30 transition-all flex flex-col">
+                    <div class="relative h-64 bg-[#0a0a0a] flex items-center justify-center overflow-hidden p-8">
+                        <img src="@(string.IsNullOrEmpty(item.ImagenUrl) ? "https://via.placeholder.com/400" : item.ImagenUrl)"
+                             class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-500" alt="@item.Nombre" />
+                    </div>
+                    <div class="p-8 flex flex-col flex-grow">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-[10px] font-bold text-[#ba1414] uppercase tracking-[0.2em]">@item.Marca</span>
+                                <h3 class="text-xl font-black text-white mt-1">@item.Nombre</h3>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-black text-white mb-8">$. @item.Precio.ToString("N2")</p>
+                        <div class="mt-auto">
+                            <a href="@Url.Action("Details", "Productos", new { id = item.ProductoID })"
+                               class="inline-block w-full py-4 rounded-xl bg-white/5 text-white font-black text-[10px] uppercase tracking-widest hover:bg-[#ba1414] transition-all text-center no-underline border border-white/5">
+                                Ver Especificaciones
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* --- PROMO BANNER --- *@
+    <section class="mb-20 px-4">
+        <div class="relative bg-[#ba1414] rounded-[2.5rem] overflow-hidden shadow-2xl shadow-[#ba1414]/20">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2 p-10 md:p-20 flex flex-col justify-center relative z-10">
+                    <h3 class="text-3xl md:text-5xl font-black text-white mb-6 leading-tight">Mejora tu enfoque profesional</h3>
+                    <p class="text-white/80 text-lg mb-8 font-medium">
+                        Agenda tu examen visual corporativo y obtén beneficios exclusivos para tu oficina.
+                    </p>
+                    <div>
+                        <a href="@Url.Action("Register", "Cuenta")"
+                           class="inline-flex items-center gap-4 bg-white text-[#ba1414] px-8 py-4 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition-all no-underline shadow-xl">
+                            Solicitar Información <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 h-64 md:h-auto relative">
+                    <img src="https://images.unsplash.com/photo-1574634534894-89d7576c8259?auto=format&fit=crop&w=800&q=80"
+                         class="absolute inset-0 w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Óptica" />
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#ba1414] via-[#ba1414]/20 to-transparent"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        new Swiper(".catSwiper", {
+            slidesPerView: 1.1, // Móvil: Una tarjeta y un poco de la siguiente
+            spaceBetween: 15,
+            loop: true,
+            autoplay: {
+                delay: 3500,
+                disableOnInteraction: false
+            },
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+            },
+            pagination: { el: ".swiper-pagination", clickable: true },
+            breakpoints: {
+                // Tablets: 2 tarjetas
+                640: {
+                    slidesPerView: 2,
+                    spaceBetween: 20
+                },
+                // Laptops/PCs: Como estaba antes
+                1024: {
+                    slidesPerView: 3.5,
+                    spaceBetween: 25
+                },
+                1280: {
+                    slidesPerView: 4.5,
+                    spaceBetween: 30
+                }
+            }
+        });
+    });
+</script>

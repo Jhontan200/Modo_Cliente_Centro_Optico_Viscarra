@@ -1,0 +1,257 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.CheckoutViewModel
+
+@{
+    ViewBag.Title = "Finalizar Compra";
+    var carrito = Session["Carrito"] as List<Modo_Cliente_Centro_Optico_Viscarra.Models.CarritoItemVM>;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#ba1414",
+                    "primary-dark": "#8e0f0f",
+                    "background-dark": "#070707",
+                    "sidebar-hover": "#1a1a1a",
+                    "text-cream": "#F5F5F5",
+                    "dark-surface": "#121212",
+                },
+                fontFamily: {
+                    "sans": ["Plus Jakarta Sans", "sans-serif"]
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #070707;
+        color: #F5F5F5;
+    }
+
+    /* Estilo Select2 Adaptado */
+    .select2-container--default .select2-selection--single {
+        border: 1px solid rgba(255,255,255,0.1);
+        background-color: #1a1a1a;
+        border-radius: 1rem;
+        height: 58px;
+        padding: 14px;
+        outline: none !important;
+    }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #F5F5F5;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 56px;
+        }
+
+    .select2-dropdown {
+        background-color: #121212;
+        border: 1px solid rgba(186, 20, 20, 0.3);
+        border-radius: 1rem;
+        color: #F5F5F5;
+    }
+
+    .select2-results__option--highlighted[aria-selected] {
+        background-color: #ba1414 !important;
+    }
+
+    /* Custom Radio Buttons para Pago */
+    .payment-radio:checked + .payment-card {
+        border-color: #ba1414;
+        background-color: rgba(186, 20, 20, 0.1);
+        box-shadow: 0 0 15px rgba(186, 20, 20, 0.2);
+    }
+
+        .payment-radio:checked + .payment-card i {
+            color: #ba1414;
+        }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #ba1414;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="min-h-screen py-12 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+            @* COLUMNA IZQUIERDA: FORMULARIO *@
+            <div class="lg:col-span-7 space-y-8">
+                <div>
+                    <a href="@Url.Action("Index", "Carrito")" class="inline-flex items-center text-[10px] font-black tracking-widest uppercase mb-6 text-primary hover:text-white transition-colors">
+                        <i class="bi bi-arrow-left text-lg mr-2"></i> Volver al Carrito
+                    </a>
+                    <h2 class="text-4xl font-black tracking-tighter text-white">Finalizar Compra</h2>
+                </div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="p-4 bg-primary/10 border border-primary/20 rounded-xl flex items-center gap-3 text-primary animate-pulse">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <p class="text-[10px] font-black uppercase tracking-widest">@TempData["Error"]</p>
+                    </div>
+                }
+
+                @using (Html.BeginForm("ProcesarPago", "Checkout", FormMethod.Post, new { id = "checkoutForm" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    @* 1. MÉTODO DE PAGO *@
+                    <div class="bg-dark-surface rounded-xl p-8 shadow-sm border border-white/5 mb-8">
+                        <div class="flex items-center gap-3 mb-8">
+                            <i class="bi bi-credit-card-2-back text-xl text-primary"></i>
+                            <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Método de Pago</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @foreach (var metodo in Model.MetodosPago)
+                            {
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="metodoPagoID" value="@metodo.MetodoPagoID"
+                                           class="payment-radio absolute opacity-0" required
+                                           @(metodo.Nombre.ToLower().Contains("efectivo") ? "checked" : "")>
+
+                                    <div class="payment-card p-6 border border-white/5 rounded-xl transition-all flex flex-col items-center text-center gap-3 bg-background-dark/50 hover:border-primary/50">
+                                        @{
+                                            var icono = metodo.Nombre.ToLower().Contains("paypal") ? "bi-paypal" : "bi-cash-stack";
+                                        }
+                                        <i class="bi @icono text-3xl text-white/20 transition-colors"></i>
+                                        <span class="font-black text-[10px] uppercase tracking-widest text-text-cream">@metodo.Nombre</span>
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    @* 2. DIRECCIÓN *@
+                    <div class="bg-dark-surface rounded-xl p-8 shadow-sm border border-white/5 mb-10">
+                        <div class="flex items-center gap-3 mb-8">
+                            <i class="bi bi-geo-alt text-xl text-primary"></i>
+                            <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Dirección de Envío</h3>
+                        </div>
+
+                        @if (Model.DireccionesUsuario.Any())
+                        {
+                            <div class="relative">
+                                <select name="direccionID" id="select2-direcciones" class="w-full" required>
+                                    <option value=""></option>
+                                    @foreach (var dir in Model.DireccionesUsuario)
+                                    {
+                                        <option value="@dir.DireccionID">
+                                            @dir.Calle_Avenida #@dir.Numero_Puerta - (@dir.Referencia)
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="p-8 border-2 border-dashed border-white/10 rounded-xl text-center">
+                                <i class="bi bi-geo text-3xl text-white/10 mb-4 block"></i>
+                                <p class="text-[10px] font-black uppercase text-white/30 tracking-widest mb-4">No hay direcciones registradas</p>
+                                <a href="@Url.Action("Create", "Direcciones")" class="inline-block px-8 py-3 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-primary-dark transition-all">
+                                    Agregar Dirección
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="submit" id="btnSubmit" class="w-full py-6 rounded-xl text-white bg-primary font-black text-[11px] uppercase tracking-[0.3em] shadow-2xl shadow-primary/20 transition-all hover:bg-primary-dark active:scale-95 flex items-center justify-center gap-4">
+                        <span id="btnText">CONFIRMAR COMPRA</span>
+                        <i class="bi bi-arrow-right text-lg" id="btnIcon"></i>
+                    </button>
+                }
+            </div>
+
+            @* COLUMNA DERECHA: RESUMEN *@
+            <div class="lg:col-span-5">
+                <div class="bg-dark-surface rounded-xl p-8 shadow-2xl shadow-black border border-white/5 sticky top-24">
+                    <h3 class="text-xl font-black tracking-tighter text-white mb-8">Resumen</h3>
+
+                    <div class="space-y-6 mb-8 max-h-[350px] overflow-y-auto pr-4 custom-scrollbar">
+                        @if (carrito != null)
+                        {
+                            foreach (var item in carrito)
+                            {
+                                <div class="flex items-center gap-5">
+                                    <div class="w-14 h-14 rounded-lg bg-sidebar-hover border border-white/5 overflow-hidden flex-shrink-0 p-1">
+                                        <img src="@item.ImagenUrl" class="w-full h-full object-contain" alt="Producto">
+                                    </div>
+                                    <div class="flex-grow">
+                                        <h4 class="text-[11px] font-bold text-text-cream line-clamp-1">@item.Nombre</h4>
+                                        <p class="text-[9px] text-white/40 font-black uppercase tracking-widest">Cant: @item.Cantidad</p>
+                                    </div>
+                                    <p class="text-xs font-black text-text-cream">$ @item.SubTotal.ToString("N2")</p>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="border-t border-white/10 pt-6 space-y-3">
+                        <div class="flex justify-between text-white/40 text-[10px] font-black uppercase tracking-widest">
+                            <span>Monto Base</span>
+                            <span>$ @Model.TotalCalculado.ToString("N2")</span>
+                        </div>
+                        <div class="flex justify-between text-white/40 text-[10px] font-black uppercase tracking-widest">
+                            <span>Costos de Envío</span>
+                            <span class="text-emerald-500 italic font-medium tracking-normal">Gratis</span>
+                        </div>
+                        <div class="flex justify-between items-end pt-4 border-t border-white/10">
+                            <span class="text-[10px] font-black uppercase tracking-widest text-text-cream">Total</span>
+                            <span class="text-3xl font-black tracking-tighter text-primary">$ @Model.TotalCalculado.ToString("N2")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#select2-direcciones').select2({
+                placeholder: "Seleccione o busque una dirección...",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $('#checkoutForm').on('submit', function (e) {
+                if (!this.checkValidity()) return;
+
+                const btn = $('#btnSubmit');
+                const text = $('#btnText');
+                const icon = $('#btnIcon');
+                const selectedMethod = $('input[name="metodoPagoID"]:checked').closest('label').find('span').text().trim().toLowerCase();
+
+                btn.prop('disabled', true).addClass('opacity-70 cursor-not-allowed');
+
+                if (selectedMethod.includes('paypal')) {
+                    text.text('REDIRIGIENDO A PAYPAL...');
+                    icon.attr('class', 'bi bi-paypal animate-pulse text-lg');
+                } else {
+                    text.text('PROCESANDO PEDIDO...');
+                    icon.attr('class', 'bi bi-arrow-repeat animate-spin text-lg');
+                }
+            });
+        });
+    </script>
+}

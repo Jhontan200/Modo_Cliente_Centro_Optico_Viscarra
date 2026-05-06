@@ -1,0 +1,197 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.Direcciones
+
+@{
+    ViewBag.Title = "Editar Dirección - Centro Óptico";
+}
+
+@* 1. SCRIPTS Y ESTILOS *@
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    body {
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection {
+        background-color: #1a1a1a !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+        color: white !important;
+        border-radius: 1rem !important;
+        height: 52px !important;
+        display: flex;
+        align-items: center;
+    }
+
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        color: white !important;
+        padding-left: 1.25rem !important;
+    }
+
+    .select2-dropdown {
+        background-color: #1a1a1a !important;
+        border: 1px solid #ba1414 !important;
+        color: white !important;
+        border-radius: 1rem !important;
+        z-index: 9999;
+    }
+
+    .select2-results__option--highlighted[aria-selected] {
+        background-color: #ba1414 !important;
+    }
+
+    .select2-search__field {
+        background-color: #070707 !important;
+        color: white !important;
+        border: 1px solid #333 !important;
+    }
+</style>
+
+<div class="min-h-screen py-12 px-4">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-[#121212] rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5">
+
+            @* Encabezado *@
+            <div class="px-8 py-8 text-white flex justify-between items-center bg-[#ba1414]">
+                <div class="flex items-center space-x-5">
+                    <div class="bg-black/20 p-4 rounded-2xl">
+                        <i class="bi bi-pencil-square text-3xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-2xl font-black tracking-tighter uppercase">Editar Envío</h4>
+                        <p class="text-[10px] opacity-80 uppercase tracking-[0.2em] font-bold">Precisión en cada detalle de entrega</p>
+                    </div>
+                </div>
+                <a href="@Url.Action("Index")" class="hover:bg-black/20 p-2 rounded-full transition-all">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </a>
+            </div>
+
+            <div class="p-8 md:p-12">
+                @using (Html.BeginForm("Edit", "Direcciones", FormMethod.Post, new { id = "editForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.DireccionID)
+                    @Html.HiddenFor(model => model.UsuarioID)
+                    @Html.HiddenFor(model => model.Activo)
+
+                    @* Sección 1: Ubicación *@
+                    <div class="mb-16">
+                        <div class="flex items-center mb-8">
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl text-white text-sm font-black mr-4 shadow-lg shadow-[#ba1414]/40" style="background-color: #ba1414;">01</span>
+                            <h6 class="text-xs font-black uppercase tracking-[0.3em] text-white/40">Ubicación Geográfica</h6>
+                            <div class="flex-grow ml-4 h-px bg-white/5"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Departamento</label>
+                                @Html.DropDownList("DepartamentoID", null, htmlAttributes: new { @class = "select2-init", id = "dropDepto" })
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Municipio</label>
+                                @Html.DropDownList("MunicipioID", null, htmlAttributes: new { @class = "select2-init", id = "dropMuni" })
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Localidad</label>
+                                @Html.DropDownList("LocalidadID", null, htmlAttributes: new { @class = "select2-init", id = "dropLoc" })
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Zona</label>
+                                @Html.DropDownListFor(m => m.ZonaID, (SelectList)ViewBag.ZonaID, htmlAttributes: new { @class = "select2-init", id = "dropZona" })
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Sección 2: Detalles *@
+                    <div class="mb-12">
+                        <div class="flex items-center mb-8">
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl text-white text-sm font-black mr-4 shadow-lg shadow-[#ba1414]/40" style="background-color: #ba1414;">02</span>
+                            <h6 class="text-xs font-black uppercase tracking-[0.3em] text-white/40">Detalles del Domicilio</h6>
+                            <div class="flex-grow ml-4 h-px bg-white/5"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                            <div class="md:col-span-8 space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Calle o Avenida</label>
+                                @Html.EditorFor(model => model.Calle_Avenida, new { htmlAttributes = new { @class = "block w-full px-5 py-4 bg-[#1a1a1a] border border-white/5 rounded-2xl text-white focus:ring-2 focus:ring-[#ba1414] outline-none transition-all" } })
+                            </div>
+                            <div class="md:col-span-4 space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">N° Puerta</label>
+                                @Html.EditorFor(model => model.Numero_Puerta, new { htmlAttributes = new { @class = "block w-full px-5 py-4 bg-[#1a1a1a] border border-white/5 rounded-2xl text-white focus:ring-2 focus:ring-[#ba1414] outline-none transition-all" } })
+                            </div>
+                            <div class="md:col-span-12 space-y-3">
+                                <label class="text-[10px] font-black text-white/50 uppercase ml-1 tracking-widest">Referencia Específica</label>
+                                @Html.TextAreaFor(model => model.Referencia, new { @class = "block w-full px-5 py-4 bg-[#1a1a1a] border border-white/5 rounded-2xl text-white focus:ring-2 focus:ring-[#ba1414] outline-none transition-all min-h-[120px]" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-6 pt-10 border-t border-white/5">
+                        <a href="@Url.Action("Index")" class="px-10 py-4 font-black text-white/40 hover:text-white transition-all text-[10px] uppercase tracking-widest">Cancelar</a>
+                        <button type="submit" class="w-full sm:w-auto px-12 py-5 rounded-2xl text-white font-black shadow-2xl transition-all hover:scale-105 active:scale-95 text-[10px] uppercase tracking-widest" style="background-color: #ba1414;">
+                            <i class="bi bi-shield-check mr-2"></i> Actualizar Dirección
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Inicialización Select2 SIN placeholder forzado para que respete el valor del modelo
+        $('.select2-init').select2({
+            theme: 'bootstrap-5',
+            width: '100%'
+        });
+
+        // Cascada AJAX
+        $('#dropDepto').on('change', function () {
+            var id = $(this).val();
+            if (id) {
+                $.getJSON('@Url.Action("GetMunicipios")', { id: id }, function (data) {
+                    actualizarCombo('#dropMuni', data);
+                    actualizarCombo('#dropLoc', []);
+                    actualizarCombo('#dropZona', []);
+                });
+            }
+        });
+
+        $('#dropMuni').on('change', function () {
+            var id = $(this).val();
+            if (id) {
+                $.getJSON('@Url.Action("GetLocalidades")', { id: id }, function (data) {
+                    actualizarCombo('#dropLoc', data);
+                    actualizarCombo('#dropZona', []);
+                });
+            }
+        });
+
+        $('#dropLoc').on('change', function () {
+            var id = $(this).val();
+            if (id) {
+                $.getJSON('@Url.Action("GetZonas")', { id: id }, function (data) {
+                    actualizarCombo('#dropZona', data);
+                });
+            }
+        });
+
+        function actualizarCombo(selector, data) {
+            var $combo = $(selector);
+            $combo.empty();
+            $combo.append('<option value="">-- Seleccione --</option>');
+            $.each(data, function (i, item) {
+                $combo.append($('<option>', { value: item.Value, text: item.Text }));
+            });
+            $combo.trigger('change.select2');
+        }
+    });
+</script>

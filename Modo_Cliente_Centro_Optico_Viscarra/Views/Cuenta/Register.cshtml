@@ -1,0 +1,235 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.RegisterVM
+@{
+    ViewBag.Title = "Registro de Usuario";
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#ba1414",
+                    "primary-dark": "#8e0f0f",
+                    "background-dark": "#070707",
+                    "text-cream": "#F5F5F5",
+                    "dark-surface": "#121212",
+                    "input-bg": "#1a1a1a"
+                },
+                fontFamily: {
+                    "sans": ["Plus Jakarta Sans", "sans-serif"]
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        background-color: #070707;
+        color: #F5F5F5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .is-invalid {
+        border-color: #ba1414 !important;
+        background-color: rgba(186, 20, 20, 0.05) !important;
+    }
+
+    input:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 30px #1a1a1a inset !important;
+        -webkit-text-fill-color: white !important;
+    }
+</style>
+
+<div class="min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="max-w-2xl w-full">
+        <div class="bg-dark-surface rounded-[3rem] shadow-2xl p-8 md:p-14 border border-white/5 relative overflow-hidden">
+
+            @* Decoración sutil superior *@
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-primary/10 rounded-full blur-3xl"></div>
+
+            <div class="text-center mb-12 relative">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-primary/10 text-primary rounded-2xl mb-6 border border-primary/20">
+                    <i class="bi bi-person-plus-fill text-3xl"></i>
+                </div>
+                <h3 class="text-4xl font-black text-white tracking-tighter">Crear Cuenta</h3>
+                <p class="text-white/30 text-[10px] mt-3 font-black uppercase tracking-[0.3em]">Únete a nuestra boutique exclusiva</p>
+            </div>
+
+            @using (Html.BeginForm("Register", "Cuenta", FormMethod.Post, new { id = "registerForm", novalidate = "novalidate", @class = "space-y-6" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
+
+                    @* Nombres *@
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Nombre Completo</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            @Html.TextBoxFor(m => m.Nombres, new { @class = "w-full pl-12 pr-4 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium only-letters", placeholder = "Ej: María Reneé" })
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-Nombres"></span>
+                    </div>
+
+                    @* Apellido Paterno *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Apellido Paterno</label>
+                        @Html.TextBoxFor(m => m.ApellidoPaterno, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium only-letters", placeholder = "Paterno" })
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-ApellidoPaterno"></span>
+                    </div>
+
+                    @* Apellido Materno *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Apellido Materno</label>
+                        @Html.TextBoxFor(m => m.ApellidoMaterno, new { @class = "w-full px-5 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium only-letters", placeholder = "Materno" })
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-ApellidoMaterno"></span>
+                    </div>
+
+                    @* C.I. *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Cédula Identidad</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors">
+                                <i class="bi bi-card-text"></i>
+                            </div>
+                            @Html.TextBoxFor(m => m.CI, new { @class = "w-full pl-12 pr-4 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium only-numbers", placeholder = "0000000", maxlength = "7" })
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-CI"></span>
+                    </div>
+
+                    @* Teléfono *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Celular</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors">
+                                <i class="bi bi-phone"></i>
+                            </div>
+                            @Html.TextBoxFor(m => m.Telefono, new { @class = "w-full pl-12 pr-4 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium only-numbers", placeholder = "70000000", maxlength = "8" })
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-Telefono"></span>
+                    </div>
+
+                    @* Correo *@
+                    <div class="md:col-span-2 space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Correo Electrónico</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/20 group-focus-within:text-primary transition-colors">
+                                <i class="bi bi-envelope-at"></i>
+                            </div>
+                            @Html.TextBoxFor(m => m.Correo, new { @class = "w-full pl-12 pr-4 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium", id = "email-field", placeholder = "ejemplo@gmail.com" })
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-Correo"></span>
+                    </div>
+
+                    @* Password 1 *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Contraseña (8 carac.)</label>
+                        <div class="relative group">
+                            @Html.PasswordFor(m => m.Password, new { @class = "w-full pl-5 pr-12 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium", id = "pass1", placeholder = "••••••••", maxlength = "8" })
+                            <button type="button" class="absolute inset-y-0 right-0 pr-5 flex items-center text-white/20 hover:text-primary transition-colors" onclick="togglePassword('pass1', 'icon1')">
+                                <i class="bi bi-eye" id="icon1"></i>
+                            </button>
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-Password"></span>
+                    </div>
+
+                    @* Password 2 *@
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-white/40 uppercase tracking-[0.2em] ml-2">Confirmar</label>
+                        <div class="relative group">
+                            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "w-full pl-5 pr-12 py-4 bg-input-bg border border-white/5 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all text-white text-sm font-medium", id = "pass2", placeholder = "••••••••", maxlength = "8" })
+                            <button type="button" class="absolute inset-y-0 right-0 pr-5 flex items-center text-white/20 hover:text-primary transition-colors" onclick="togglePassword('pass2', 'icon2')">
+                                <i class="bi bi-eye" id="icon2"></i>
+                            </button>
+                        </div>
+                        <span class="text-primary text-[9px] font-black uppercase tracking-widest ml-2 error-msg" id="err-ConfirmPassword"></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-4 mt-10">
+                    <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-black py-5 rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-[0.98] uppercase tracking-[0.2em] text-[11px]">
+                        Completar Registro
+                    </button>
+                    <a href="@Url.Action("Index", "Home")" class="w-full bg-white/5 text-white/30 hover:text-white hover:bg-white/10 font-black py-5 rounded-2xl transition-all text-center uppercase tracking-[0.2em] text-[11px] border border-white/5">
+                        Volver a la tienda
+                    </a>
+                </div>
+            }
+
+            <div class="mt-12 text-center border-t border-white/5 pt-8">
+                <p class="text-white/30 text-[10px] font-black uppercase tracking-widest">
+                    ¿Ya eres parte de nosotros?
+                    <a href="@Url.Action("Login","Cuenta")" class="text-primary hover:text-white ml-1 transition-all border-b border-primary/20 hover:border-white">
+                        Inicia Sesión aquí
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tu lógica original de visibilidad de contraseña
+    function togglePassword(id, iconId) {
+        const input = document.getElementById(id);
+        const icon = document.getElementById(iconId);
+        input.type = input.type === "password" ? "text" : "password";
+        icon.classList.toggle("bi-eye");
+        icon.classList.toggle("bi-eye-slash");
+        icon.parentElement.classList.toggle("text-primary");
+    }
+
+    // Filtros de entrada intactos
+    document.querySelectorAll('.only-letters').forEach(el => {
+        el.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, ''); });
+    });
+    document.querySelectorAll('.only-numbers').forEach(el => {
+        el.addEventListener('input', e => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); });
+    });
+
+    // Tu lógica de validación original intacta
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+        let valid = true;
+
+        document.querySelectorAll('.error-msg').forEach(m => m.innerText = "");
+        document.querySelectorAll('input').forEach(i => i.classList.remove('is-invalid'));
+
+        const validate = (name, condition, msg, isId = false) => {
+            const input = isId ? document.getElementById(name) : document.getElementsByName(name)[0];
+            if (condition) {
+                const errorId = 'err-' + (isId ? (name === 'pass1' ? 'Password' : 'ConfirmPassword') : name);
+                document.getElementById(errorId).innerText = msg;
+                input.classList.add('is-invalid');
+                valid = false;
+            }
+        };
+
+        validate('Nombres', !document.getElementsByName('Nombres')[0].value.trim(), "El campo Nombres es obligatorio.");
+        validate('ApellidoPaterno', !document.getElementsByName('ApellidoPaterno')[0].value.trim(), "El campo Apellido Paterno es obligatorio.");
+        validate('ApellidoMaterno', !document.getElementsByName('ApellidoMaterno')[0].value.trim(), "El campo Apellido Materno es obligatorio.");
+        validate('CI', document.getElementsByName('CI')[0].value.length !== 7, "El C.I. debe contener exactamente 7 dígitos.");
+        validate('Telefono', document.getElementsByName('Telefono')[0].value.length !== 8, "El teléfono debe contener exactamente 8 dígitos.");
+        validate('Correo', !document.getElementById('email-field').value.toLowerCase().endsWith('@@gmail.com'), "Se requiere una cuenta de correo válida (@@gmail.com).");
+
+        const p1 = document.getElementById('pass1');
+        validate('pass1', p1.value.length !== 8, "La contraseña debe tener exactamente 8 caracteres.", true);
+
+        const p2 = document.getElementById('pass2');
+        validate('pass2', p2.value !== p1.value, "Las contraseñas ingresadas no coinciden.", true);
+
+        if (!valid) {
+            e.preventDefault();
+            // Scroll suave hacia arriba si hay error
+            window.scrollTo({ top: 100, behavior: 'smooth' });
+        }
+    });
+</script>

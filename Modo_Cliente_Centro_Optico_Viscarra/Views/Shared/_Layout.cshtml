@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Centro Óptico Viscarra</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    @* --- SweetAlert2 CDN --- *@
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ba1414",
+                        "primary-dark": "#8e0f0f",
+                        "background-light": "#fafafa",
+                        "background-dark": "#070707",
+                        "sidebar-dark": "#070707",
+                        "sidebar-hover": "#1a1a1a",
+                        "card-accent": "#ba1414",
+                        "text-cream": "#F5F5F5",
+                        "dark-surface": "#121212",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070707; /* background-dark */
+            color: #F5F5F5; /* text-cream */
+        }
+
+        .nav-link-custom {
+            position: relative;
+            transition: all 0.3s;
+        }
+
+            .nav-link-custom::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: -4px;
+                left: 0;
+                background-color: #ba1414; /* primary */
+                transition: width 0.3s;
+            }
+
+            .nav-link-custom:hover::after {
+                width: 100%;
+            }
+
+        #mobile-menu {
+            transition: all 0.3s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+
+            #mobile-menu.active {
+                max-height: 500px;
+                opacity: 1;
+                padding-bottom: 1.5rem;
+            }
+
+        /* Estilo personalizado para SweetAlert */
+        .swal2-styled.swal2-confirm {
+            background-color: #ba1414 !important; /* primary */
+            border-radius: 1rem !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <nav class="sticky top-0 z-50 bg-background-dark border-b border-white/10 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+
+                @* Logo *@
+                <div class="flex-shrink-0">
+                    <a href="@Url.Action("Index","Home")" class="flex items-center gap-4 group">
+                        <img src="~/Content/img/logo.png" alt="Logo" class="h-14 w-auto transition-transform group-hover:scale-105" />
+                    </a>
+                </div>
+
+                @* Desktop Menu *@
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="@Url.Action("Index","Home")" class="nav-link-custom text-text-cream no-underline font-semibold text-sm flex items-center gap-2">
+                        <i class="bi bi-house-door text-primary"></i> Inicio
+                    </a>
+                    <a href="@Url.Action("Index","Productos")" class="nav-link-custom text-text-cream no-underline font-semibold text-sm flex items-center gap-2">
+                        <i class="bi bi-bag-heart text-primary"></i> Catálogo
+                    </a>
+                    <a href="@Url.Action("Index","Carrito")" class="relative group p-2 text-text-cream">
+                        <i class="bi bi-cart3 text-xl transition-transform group-hover:text-primary group-hover:scale-110"></i>
+                        @if (Session["CarritoCantidad"] != null && (int)Session["CarritoCantidad"] > 0)
+                        {
+                            <span class="absolute -top-1 -right-1 bg-primary text-white text-[10px] font-black h-5 w-5 flex items-center justify-center rounded-full shadow-lg">
+                                @Session["CarritoCantidad"]
+                            </span>
+                        }
+                    </a>
+
+                    <div class="flex items-center gap-4 pl-6 border-l border-white/10">
+                        @if (Session["UsuarioID"] != null)
+                        {
+                            <a href="@Url.Action("Index", "Perfil")" class="flex items-center gap-2 text-text-cream no-underline group">
+                                <div class="w-8 h-8 rounded-full bg-sidebar-hover flex items-center justify-center text-primary font-bold">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <span class="text-sm font-bold group-hover:text-primary transition-colors">@Session["Nombre"]</span>
+                            </a>
+                            <a href="javascript:void(0)" class="btn-logout text-white/50 hover:text-primary transition-colors" data-url="@Url.Action("Logout","Cuenta")">
+                                <i class="bi bi-box-arrow-right text-lg"></i>
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login","Cuenta")" class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full text-sm font-bold transition-all shadow-lg shadow-primary/20">
+                                Iniciar sesión
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                @* Mobile Menu Button *@
+                <div class="md:hidden flex items-center gap-4">
+                    <a href="@Url.Action("Index","Carrito")" class="relative text-text-cream mr-2">
+                        <i class="bi bi-cart3 text-2xl"></i>
+                        @if (Session["CarritoCantidad"] != null && (int)Session["CarritoCantidad"] > 0)
+                        {
+                            <span class="absolute -top-1 -right-2 bg-primary text-white text-[10px] font-black h-4 w-4 flex items-center justify-center rounded-full">
+                                @Session["CarritoCantidad"]
+                            </span>
+                        }
+                    </a>
+                    <button id="mobile-menu-button" class="text-text-cream focus:outline-none">
+                        <i class="bi bi-list text-3xl" id="burger-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            @* Menú Móvil Desplegable *@
+            <div id="mobile-menu" class="md:hidden bg-background-dark">
+                <div class="flex flex-col space-y-4 pt-2 pb-4 border-t border-white/10">
+                    <a href="@Url.Action("Index","Home")" class="text-text-cream no-underline font-medium flex items-center gap-3 px-2 hover:text-primary">
+                        <i class="bi bi-house-door"></i> Inicio
+                    </a>
+                    <a href="@Url.Action("Index","Productos")" class="text-text-cream no-underline font-medium flex items-center gap-3 px-2 hover:text-primary">
+                        <i class="bi bi-bag-heart"></i> Catálogo
+                    </a>
+
+                    <div class="pt-4 mt-2 border-t border-white/10">
+                        @if (Session["UsuarioID"] != null)
+                        {
+                            <div class="flex items-center justify-between px-2">
+                                <a href="@Url.Action("Index", "Perfil")" class="flex items-center gap-3 text-text-cream no-underline">
+                                    <div class="w-8 h-8 rounded-full bg-sidebar-hover flex items-center justify-center text-primary">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <span class="font-bold">@Session["Nombre"]</span>
+                                </a>
+                                <a href="javascript:void(0)" class="btn-logout text-primary" data-url="@Url.Action("Logout","Cuenta")">
+                                    <i class="bi bi-box-arrow-right text-xl"></i>
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login","Cuenta")" class="block w-full text-center bg-primary text-white py-3 rounded-xl font-bold">
+                                Iniciar Sesión
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow bg-background-dark">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="bg-background-dark border-t border-white/5 text-text-cream py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <img src="~/Content/img/logo.png" class="h-12 mx-auto mb-6 opacity-90" alt="Logo Footer">
+            <h5 class="font-black tracking-[0.3em] text-primary text-sm mb-4">Centro Óptico Viscarra</h5>
+            <div class="pt-8">
+                <p class="text-[10px] text-white/30 uppercase tracking-widest">
+                    &copy; 2026 Centro Óptico Viscarra.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Lógica del menú hamburguesa
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('burger-icon');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('active');
+            if (menu.classList.contains('active')) {
+                icon.classList.replace('bi-list', 'bi-x-lg');
+            } else {
+                icon.classList.replace('bi-x-lg', 'bi-list');
+            }
+        });
+
+        // Cerrar menú al hacer click fuera
+        document.addEventListener('click', (e) => {
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.remove('active');
+                icon.classList.replace('bi-x-lg', 'bi-list');
+            }
+        });
+
+        // --- LÓGICA DE SWEETALERT2 PARA LOGOUT ---
+        document.querySelectorAll('.btn-logout').forEach(button => {
+            button.addEventListener('click', function () {
+                const logoutUrl = this.getAttribute('data-url');
+
+                Swal.fire({
+                    title: '¿Cerrar sesión?',
+                    text: "Tendrás que ingresar tus credenciales nuevamente.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ba1414',
+                    cancelButtonColor: '#1a1a1a',
+                    confirmButtonText: 'Sí, salir',
+                    cancelButtonText: 'Cancelar',
+                    background: '#121212',
+                    color: '#F5F5F5',
+                    backdrop: `rgba(186, 20, 20, 0.2)`
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = logoutUrl;
+                    }
+                });
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

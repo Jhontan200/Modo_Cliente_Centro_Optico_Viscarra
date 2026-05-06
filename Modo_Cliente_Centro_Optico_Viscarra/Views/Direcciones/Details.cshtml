@@ -1,0 +1,141 @@
+﻿@model Modo_Cliente_Centro_Optico_Viscarra.Models.Direcciones
+
+@{
+    ViewBag.Title = "Detalle de Ubicación - Centro Óptico";
+    var colorRojo = "#ba1414";
+    var colorNegro = "#070707";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<div class="min-h-screen bg-[#070707] py-12 px-4">
+    <div class="max-w-4xl mx-auto">
+
+        @* --- Botón de Retorno --- *@
+        <div class="mb-8">
+            <a href="@Url.Action("Index")" class="group inline-flex items-center text-[10px] font-black tracking-[0.3em] text-white/40 hover:text-[#ba1414] transition-all">
+                <i class="bi bi-chevron-left mr-2 group-hover:-translate-x-1 transition-transform"></i> VOLVER AL LISTADO
+            </a>
+        </div>
+
+        <div class="bg-[#121212] rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/5">
+
+            @* --- Encabezado --- *@
+            <div class="px-8 py-10 text-white flex justify-between items-center" style="background-color: @colorRojo;">
+                <div>
+                    <h2 class="text-2xl font-black tracking-tighter uppercase">Ficha de Ubicación</h2>
+                    <p class="text-[10px] opacity-80 uppercase tracking-[0.2em] mt-1 font-bold">Verificación de punto de entrega</p>
+                </div>
+                <div class="bg-black/20 p-4 rounded-2xl">
+                    <i class="bi bi-geo-fill text-3xl"></i>
+                </div>
+            </div>
+
+            <div class="p-8 md:p-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
+
+                    @* Columna Izquierda: Jerarquía Territorial *@
+                    <div class="space-y-10 relative">
+                        <div class="hidden md:block absolute left-[23px] top-12 bottom-0 w-px bg-gradient-to-b from-white/10 to-transparent"></div>
+
+                        <div class="flex items-center relative z-10 group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-map text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Departamento</p>
+                                <p class="text-white font-bold text-lg tracking-tight">@Model.Zonas.Localidades.Municipios.Departamentos.Nombre</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center relative z-10 group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-building text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Municipio</p>
+                                <p class="text-white font-bold text-lg tracking-tight">@Model.Zonas.Localidades.Municipios.Nombre</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center relative z-10 group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-geo-alt text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Localidad</p>
+                                <p class="text-white font-bold text-lg tracking-tight">@Model.Zonas.Localidades.Nombre</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Columna Derecha: Datos Domiciliarios *@
+                    <div class="space-y-10">
+                        <div class="flex items-center group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-pin-map text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Zona / Sector</p>
+                                <p class="text-white font-bold text-lg tracking-tight">@Model.Zonas.Nombre</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-signpost-split text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Dirección Exacta</p>
+                                <p class="text-white font-bold text-lg tracking-tight">@Model.Calle_Avenida</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center group">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#1a1a1a] border border-white/5 mr-5 flex-shrink-0 transition-colors group-hover:border-[#ba1414]/50">
+                                <i class="bi bi-house-door text-lg" style="color: @colorRojo;"></i>
+                            </div>
+                            <div>
+                                <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em] mb-1">Número de Casa</p>
+                                <p class="text-white font-bold text-lg tracking-tight">N° @Model.Numero_Puerta</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* --- Referencia con estilo destacado --- *@
+                <div class="mt-16 p-8 rounded-[2rem] bg-[#1a1a1a] border border-white/5 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i class="bi bi-info-circle text-6xl text-white"></i>
+                    </div>
+                    <div class="flex items-start relative z-10">
+                        <div class="bg-[#ba1414]/10 p-3 rounded-xl mr-5">
+                            <i class="bi bi-info-circle-fill text-xl" style="color: @colorRojo;"></i>
+                        </div>
+                        <div>
+                            <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.3em] mb-2">Instrucciones para el Operador</p>
+                            <p class="text-white/80 italic text-sm leading-relaxed max-w-2xl">
+                                @(string.IsNullOrEmpty(Model.Referencia) ? "Sin referencias adicionales registradas." : Model.Referencia)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* --- Footer con Acciones --- *@
+            <div class="px-8 py-8 bg-black/40 border-t border-white/5 flex flex-col sm:flex-row gap-6">
+                <a href="@Url.Action("Index")"
+                   class="flex-1 inline-flex justify-center items-center px-8 py-4 rounded-2xl font-black text-white/40 border border-white/5 transition-all hover:bg-white/5 hover:text-white active:scale-95 text-[10px] uppercase tracking-[0.2em]">
+                    <i class="bi bi-arrow-left-circle mr-2 text-lg"></i> Regresar
+                </a>
+
+                <a href="@Url.Action("Edit", new { id = Model.DireccionID })"
+                   class="flex-[2] inline-flex justify-center items-center px-8 py-5 rounded-2xl text-white font-black shadow-xl transition-all hover:scale-[1.02] active:scale-95 text-[10px] uppercase tracking-[0.2em]"
+                   style="background-color: @colorRojo;">
+                    <i class="bi bi-pencil-square mr-2 text-lg"></i> Modificar Información
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

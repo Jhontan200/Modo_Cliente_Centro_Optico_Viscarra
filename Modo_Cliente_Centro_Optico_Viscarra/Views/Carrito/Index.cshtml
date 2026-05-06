@@ -1,0 +1,183 @@
+﻿@model List<Modo_Cliente_Centro_Optico_Viscarra.Models.CarritoItemVM>
+
+@{
+    ViewBag.Title = "Mi Carrito";
+    decimal granTotal = 0;
+    foreach (var p in Model) { granTotal += p.SubTotal; }
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#ba1414",
+                    "primary-dark": "#8e0f0f",
+                    "background-light": "#fafafa",
+                    "background-dark": "#070707",
+                    "sidebar-dark": "#070707",
+                    "sidebar-hover": "#1a1a1a",
+                    "card-accent": "#ba1414",
+                    "text-cream": "#F5F5F5",
+                    "dark-surface": "#121212",
+                },
+                fontFamily: {
+                    "display": ["Plus Jakarta Sans", "sans-serif"],
+                    "sans": ["Plus Jakarta Sans", "sans-serif"]
+                },
+                borderRadius: {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+                },
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #070707; /* background-dark */
+        color: #F5F5F5; /* text-cream */
+        -webkit-font-smoothing: antialiased;
+    }
+    /* Animación suave para la barra de progreso */
+    .progress-shrink {
+        transition: width 4000ms linear;
+        width: 100%;
+    }
+</style>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+    <div class="mb-10">
+        <h2 class="text-3xl font-extrabold text-primary tracking-tight inline-block border-b-4 border-primary pb-2">
+            <i class="bi bi-bag-heart-fill mr-2"></i> Mi Carrito
+        </h2>
+    </div>
+
+    @if (TempData["StockAlerta"] != null)
+    {
+        <div id="alerta-stock" class="relative overflow-hidden bg-dark-surface border border-primary/20 text-text-cream px-6 py-4 rounded-2xl shadow-sm mb-8 flex items-center justify-between transition-opacity duration-700">
+            <div class="flex items-center gap-3 font-medium text-sm">
+                <i class="bi bi-exclamation-circle-fill text-primary"></i>
+                <span>@TempData["StockAlerta"]</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-gray-500 hover:text-primary">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <div id="barra-progreso" class="absolute bottom-0 left-0 h-1 bg-primary progress-shrink"></div>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="text-center py-24 bg-dark-surface rounded-xl shadow-sm border border-white/5">
+            <i class="bi bi-cart3 text-7xl text-white/10 mb-6 block"></i>
+            <h3 class="text-xl font-semibold text-white/40 mb-8">No hay productos en tu carrito</h3>
+            <a href="@Url.Action("Index", "Productos")" class="inline-flex items-center gap-2 px-10 py-4 bg-primary text-white rounded-full font-bold uppercase tracking-widest text-[11px] hover:bg-primary-dark transition-all shadow-lg shadow-primary/20">
+                Seguir comprando <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            @* Lista de Productos *@
+            <div class="lg:w-2/3 space-y-4">
+                @foreach (var item in Model)
+                {
+                    <div class="bg-dark-surface rounded-xl p-5 shadow-sm border border-white/5 flex flex-col sm:flex-row items-center gap-6 hover:border-primary/30 transition-all">
+
+                        <div class="w-24 h-24 flex-shrink-0 bg-sidebar-hover rounded-lg p-2 border border-white/10">
+                            <img src="@Url.Content(item.ImagenUrl)" alt="@item.Nombre" class="w-full h-full object-contain" />
+                        </div>
+
+                        <div class="flex-grow text-center sm:text-left">
+                            <h5 class="text-text-cream font-bold text-lg leading-tight mb-1">@item.Nombre</h5>
+                            <p class="text-white/40 text-xs font-semibold uppercase tracking-wider mb-4">Unitario: $@item.Precio</p>
+
+                            <a href="@Url.Action("Eliminar","Carrito", new { id = item.ProductoID })"
+                               class="inline-flex items-center gap-2 text-primary hover:text-white font-bold text-[10px] uppercase tracking-[0.2em] transition-all bg-primary/10 hover:bg-primary px-3 py-1.5 rounded-lg border border-primary/20">
+                                <i class="bi bi-trash3-fill"></i> Quitar item
+                            </a>
+                        </div>
+
+                        @* Selector de Cantidad *@
+                        <div class="flex items-center bg-background-dark rounded-xl p-1 border border-white/10">
+                            <a href="@Url.Action("Disminuir","Carrito", new { id = item.ProductoID })" class="w-8 h-8 flex items-center justify-center bg-sidebar-hover text-text-cream rounded-lg shadow-sm hover:text-primary transition-all active:scale-90 border border-white/5">
+                                <i class="bi bi-dash"></i>
+                            </a>
+                            <span class="w-10 text-center font-bold text-text-cream">@item.Cantidad</span>
+                            <a href="@Url.Action("Aumentar","Carrito", new { id = item.ProductoID })" class="w-8 h-8 flex items-center justify-center bg-sidebar-hover text-text-cream rounded-lg shadow-sm hover:text-primary transition-all active:scale-90 border border-white/5">
+                                <i class="bi bi-plus"></i>
+                            </a>
+                        </div>
+
+                        <div class="text-center sm:text-right min-w-[100px]">
+                            <p class="text-[9px] font-black text-white/20 uppercase tracking-[0.2em] mb-1">Subtotal</p>
+                            <p class="text-xl font-extrabold text-primary tracking-tighter">$@item.SubTotal</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* Resumen de Pedido *@
+            <div class="lg:w-1/3">
+                <div class="bg-dark-surface rounded-xl p-8 shadow-2xl shadow-black border border-white/5 sticky top-24">
+                    <h4 class="text-xs font-black text-white/30 uppercase tracking-[0.3em] mb-8">Tu Pedido</h4>
+
+                    <div class="space-y-4 mb-8">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-white/60 font-medium">Subtotal productos</span>
+                            <span class="text-text-cream font-bold">$@granTotal</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/10 mb-10">
+                        <div class="flex justify-between items-end">
+                            <span class="text-[10px] font-black text-white/30 uppercase tracking-[0.2em]">Total Final</span>
+                            <span class="text-4xl font-black text-primary tracking-tighter leading-none">$@granTotal</span>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("Index", "Checkout")" class="flex items-center justify-center gap-3 w-full bg-primary hover:bg-primary-dark text-white py-5 rounded-xl font-bold uppercase tracking-[0.2em] text-[11px] transition-all shadow-lg shadow-primary/20 active:scale-[0.98]">
+                        Continuar Pago <i class="bi bi-arrow-right text-lg"></i>
+                    </a>
+
+                    <p class="text-center text-white/20 text-[10px] mt-6 uppercase tracking-widest font-medium">
+                        <i class="bi bi-shield-check-fill mr-1 text-primary"></i> Pago 100% Seguro
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const alerta = document.getElementById("alerta-stock");
+            const barra = document.getElementById("barra-progreso");
+            if (alerta && barra) {
+                // Iniciar animación de barra (100% a 0%)
+                setTimeout(() => barra.style.width = "0%", 10);
+
+                // Desvanecer alerta
+                setTimeout(() => {
+                    alerta.style.opacity = "0";
+                    setTimeout(() => alerta.remove(), 700);
+                }, 4000);
+            }
+        });
+    </script>
+}

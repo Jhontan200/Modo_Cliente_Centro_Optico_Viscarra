@@ -1,0 +1,262 @@
+﻿@model IEnumerable<Modo_Cliente_Centro_Optico_Viscarra.Models.Productos>
+
+@{
+    var colorRojo = "#ba1414";
+    var colorNegro = "#070707";
+    // Corrección para ASP.NET MVC Clásico (HttpRequestBase)
+    var categoriaUrl = Request.QueryString["categoria"];
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    premiumRed: '#ba1414',
+                    premiumRedHover: '#9a1010',
+                    premiumDark: '#070707',
+                    premiumCard: '#121212'
+                }
+            }
+        }
+    }
+</script>
+
+<style>
+    body {
+        background-color: #070707;
+        color: #ffffff;
+    }
+
+    .active-filter {
+        background-color: #ba1414 !important;
+        color: white !important;
+        box-shadow: 0 10px 25px -5px rgba(186, 20, 20, 0.4);
+    }
+
+    .offcanvas-transition {
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Scrollbar personalizado para el estilo dark */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #070707;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #1f1f1f;
+        border-radius: 10px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ba1414;
+        }
+</style>
+
+@* BOTÓN FLOTANTE MÓVIL *@
+<button onclick="toggleMobileMenu()" class="lg:hidden fixed top-24 right-6 z-40 bg-premiumRed text-white pl-4 pr-5 py-3 rounded-full font-bold shadow-2xl flex items-center gap-2 transition-transform active:scale-95 border border-white/10">
+    <i class="bi bi-filter-right text-2xl"></i>
+    <span class="text-xs uppercase tracking-wider">Filtros</span>
+</button>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    @* ENCABEZADO Y BUSCADOR *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+        <div>
+            <h1 class="text-5xl font-black text-white tracking-tighter">Nuestra Colección</h1>
+            <p class="text-white/40 font-medium mt-2">Tecnología óptica y diseño de alta gama.</p>
+        </div>
+
+        <div class="w-full md:w-1/3 relative group">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="bi bi-search text-white/20 group-focus-within:text-premiumRed transition-colors"></i>
+            </div>
+            <input id="txtBusqueda" type="text"
+                   class="w-full pl-11 pr-12 py-4 bg-premiumCard border border-white/5 rounded-2xl shadow-2xl focus:ring-2 focus:ring-premiumRed/20 focus:border-premiumRed outline-none transition-all text-sm font-medium text-white placeholder:text-white/10"
+                   placeholder="Buscar armazones, lentes..." autocomplete="off">
+            <button type="button" id="btnClearSearch"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 hidden w-6 h-6 bg-white/5 rounded-full items-center justify-center text-[10px] text-white/40 hover:bg-premiumRed hover:text-white transition-colors">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    @* CONTENEDOR PRINCIPAL *@
+    <div class="flex flex-col lg:flex-row gap-10 items-start">
+
+        @* SIDEBAR ESCRITORIO *@
+        <aside class="hidden lg:block w-64 sticky top-28">
+            <div class="bg-premiumCard p-6 rounded-[2.5rem] shadow-2xl border border-white/5 max-h-[calc(100vh-140px)] overflow-y-auto">
+                <h6 class="text-[9px] font-black text-white/20 uppercase tracking-[0.3em] mb-6 px-2">Filtrar por</h6>
+                <div class="space-y-2" id="tabsCategorias">
+                    <button class="list-group-item active-filter w-full text-left px-4 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all" data-categoria="todas">
+                        Todo el Catálogo
+                    </button>
+                    @foreach (var cat in Model.Select(p => p.Categorias.Nombre).Distinct())
+                    {
+                        <button class="list-group-item w-full text-left px-4 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest text-white/60 hover:bg-white/5 hover:text-white transition-all" data-categoria="@cat">
+                            @cat
+                        </button>
+                    }
+                </div>
+            </div>
+        </aside>
+
+        @* GRID DE PRODUCTOS *@
+        <main class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 w-full" id="productosContainer">
+            @foreach (var item in Model.Where(x => x.Activo == true))
+            {
+                var hayStock = item.Stock > 0;
+                <div class="producto-item" data-categoria="@item.Categorias.Nombre">
+                    <div class="group bg-premiumCard rounded-[3rem] p-5 shadow-2xl hover:border-premiumRed/30 transition-all border border-white/5 flex flex-col h-full @(!hayStock ? "opacity-40 grayscale" : "")">
+
+                        <div class="relative h-64 bg-black/40 rounded-[2.5rem] overflow-hidden flex items-center justify-center mb-6 border border-white/5">
+                            <span class="absolute top-5 left-5 z-10 px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider @(hayStock ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border border-rose-500/20")">
+                                <i class="bi @(hayStock ? "bi-check-circle-fill" : "bi-x-circle-fill") mr-1"></i> Stock: @item.Stock
+                            </span>
+                            <img src="@item.ImagenUrl" alt="@item.Nombre" class="max-h-[75%] max-w-[75%] object-contain group-hover:scale-110 transition-transform duration-700">
+                        </div>
+
+                        <div class="px-2 flex flex-col flex-grow">
+                            <span class="text-[9px] font-black text-premiumRed uppercase tracking-[0.3em] mb-2">@item.Marca</span>
+                            <h3 class="producto-nombre text-lg font-black text-white tracking-tight line-clamp-2 mb-4 h-12">@item.Nombre</h3>
+
+                            <div class="mt-auto">
+                                <p class="text-2xl font-black text-white mb-6 tracking-tighter">
+                                    <span class="text-premiumRed text-sm mr-1 font-medium">$</span>@item.Precio.ToString("N2")
+                                </p>
+
+                                <div class="space-y-3">
+                                    @if (hayStock)
+                                    {
+                                        <a href="@Url.Action("Agregar","Carrito",new {id=item.ProductoID})" class="flex items-center justify-center gap-3 w-full py-4 bg-premiumRed text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-premiumRedHover transition-all shadow-xl shadow-premiumRed/10 no-underline active:scale-95">
+                                            <i class="bi bi-cart-plus text-lg"></i> Añadir
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button disabled class="w-full py-4 bg-white/5 text-white/20 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] cursor-not-allowed border border-white/5">Agotado</button>
+                                    }
+                                    <a href="@Url.Action("Details","Productos",new {id=item.ProductoID})" class="flex items-center justify-center gap-2 w-full py-2 bg-transparent text-white/30 hover:text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-colors no-underline">
+                                        <i class="bi bi-plus-lg"></i> Ver Detalles
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </main>
+    </div>
+</div>
+
+@* OFF-CANVAS MÓVIL *@
+<div id="mobileMenuOverlay" class="fixed inset-0 bg-black/80 z-50 hidden backdrop-blur-md transition-opacity" onclick="toggleMobileMenu()"></div>
+<div id="mobileMenu" class="fixed top-0 right-0 h-full w-[300px] bg-premiumDark z-[60] shadow-2xl offcanvas-transition translate-x-full rounded-l-[3rem] border-l border-white/5">
+    <div class="p-10 flex flex-col h-full">
+        <div class="flex items-center justify-between mb-12">
+            <h5 class="font-black text-white uppercase tracking-[0.3em] text-sm">Filtros</h5>
+            <button onclick="toggleMobileMenu()" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 text-white/40 hover:text-premiumRed transition-colors border border-white/5">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="flex flex-col gap-3 overflow-y-auto pr-2" id="tabsCategoriasMobile">
+            <button class="list-group-item active-filter w-full text-left px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all" data-categoria="todas" onclick="toggleMobileMenu()">
+                Todo el Catálogo
+            </button>
+            @foreach (var cat in Model.Select(p => p.Categorias.Nombre).Distinct())
+            {
+                <button class="list-group-item w-full text-left px-6 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest text-white/60 hover:bg-white/5 hover:text-white transition-all border border-white/5" data-categoria="@cat" onclick="toggleMobileMenu()">
+                    @cat
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('mobileMenuOverlay');
+
+    function toggleMobileMenu() {
+        const isClosed = mobileMenu.classList.contains('translate-x-full');
+        if (isClosed) {
+            mobileMenu.classList.remove('translate-x-full');
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        } else {
+            mobileMenu.classList.add('translate-x-full');
+            overlay.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("txtBusqueda");
+        const btnClear = document.getElementById("btnClearSearch");
+        const productos = document.querySelectorAll(".producto-item");
+        const allTabs = document.querySelectorAll(".list-group-item");
+
+        const categoriaInicial = "@(categoriaUrl)";
+
+        function filtrar() {
+            const texto = input.value.toLowerCase().trim();
+            const activaElement = document.querySelector(".active-filter");
+            const activa = activaElement ? activaElement.dataset.categoria.toLowerCase() : "todas";
+
+            if (texto.length > 0) {
+                btnClear.classList.replace("hidden", "flex");
+            } else {
+                btnClear.classList.replace("flex", "hidden");
+            }
+
+            productos.forEach(p => {
+                const nombre = p.querySelector(".producto-nombre").innerText.toLowerCase();
+                const matchTexto = nombre.includes(texto);
+                const matchCat = activa === "todas" || p.dataset.categoria.toLowerCase() === activa;
+                p.classList.toggle("hidden", !(matchTexto && matchCat));
+            });
+        }
+
+        if (categoriaInicial && categoriaInicial !== "") {
+            allTabs.forEach(x => x.classList.remove("active-filter"));
+            const targetTabs = Array.from(allTabs).filter(t =>
+                t.dataset.categoria.toLowerCase() === categoriaInicial.toLowerCase()
+            );
+
+            if (targetTabs.length > 0) {
+                targetTabs.forEach(el => el.classList.add("active-filter"));
+            } else {
+                document.querySelector('[data-categoria="todas"]').classList.add("active-filter");
+            }
+        }
+
+        filtrar();
+
+        btnClear.addEventListener("click", () => {
+            input.value = "";
+            filtrar();
+            input.focus();
+        });
+
+        allTabs.forEach(t => {
+            t.addEventListener("click", () => {
+                const cat = t.dataset.categoria;
+                allTabs.forEach(x => x.classList.remove("active-filter"));
+                document.querySelectorAll(`[data-categoria="${cat}"]`).forEach(el => {
+                    if (el.classList.contains('list-group-item')) el.classList.add("active-filter");
+                });
+                filtrar();
+            });
+        });
+
+        input.addEventListener("input", filtrar);
+    });
+</script>
